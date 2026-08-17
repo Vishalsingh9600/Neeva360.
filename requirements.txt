@@ -1,0 +1,4 @@
+kivy==2.3.0
+plyer==2.1.0
+requests==2.32.3
+anthropic==0.40.0

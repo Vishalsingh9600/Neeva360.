@@ -1,0 +1,943 @@
+#:kivy 2.3.0
+
+<RoundedButton@Button>:
+    background_normal: ''
+    background_color: 0.91, 0.64, 0.24, 1
+    color: 0.13, 0.08, 0.04, 1
+    size_hint_y: None
+    height: '44dp'
+
+<SectionLabel@Label>:
+    color: 0.56, 0.63, 0.61, 1
+    size_hint_y: None
+    height: '24dp'
+    bold: True
+    font_size: '12sp'
+    halign: 'left'
+    text_size: self.width, None
+
+<StatusBar@BoxLayout>:
+    size_hint_y: None
+    height: '32dp'
+    padding: '12dp', 0
+    canvas.before:
+        Color:
+            rgba: 0.07, 0.13, 0.12, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+
+# ---------------------------------------------------------------- HOME --
+<LevelBar@Widget>:
+    progress: 0.0
+    size_hint_y: None
+    height: '10dp'
+    canvas:
+        Color:
+            rgba: 0.15, 0.24, 0.22, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [5]
+        Color:
+            rgba: 0.91, 0.64, 0.24, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: (self.width * self.progress, self.height)
+            radius: [5]
+
+<Avatar@Image>:
+    size_hint: None, None
+    size: '52dp', '52dp'
+    allow_stretch: True
+    keep_ratio: False
+
+
+<HomeScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        canvas.before:
+            Color:
+                rgba: 0.043, 0.086, 0.082, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        BoxLayout:
+            size_hint_y: None
+            height: '64dp'
+            padding: '16dp'
+            spacing: '10dp'
+            Label:
+                text: 'Neeva360'
+                font_size: '20sp'
+                bold: True
+                color: 0.95, 0.94, 0.90, 1
+                halign: 'left'
+                text_size: self.size
+            Button:
+                text: 'Alerts ({})'.format(root.unread_notifications)
+                size_hint: None, None
+                size: '84dp', '32dp'
+                on_release: root.manager.current = 'notifications'
+            Label:
+                text: root.status_text
+                color: (0.31, 0.71, 0.66, 1) if root.is_online else (0.85, 0.41, 0.31, 1)
+                font_size: '11sp'
+                halign: 'right'
+                text_size: self.size
+
+        # ---------------------------------------------- profile + level card --
+        BoxLayout:
+            size_hint_y: None
+            height: '84dp'
+            padding: '16dp', '8dp'
+            spacing: '12dp'
+            canvas.before:
+                Color:
+                    rgba: 0.094, 0.169, 0.161, 1
+                RoundedRectangle:
+                    pos: self.x + 12, self.y
+                    size: self.width - 24, self.height - 4
+                    radius: [16]
+
+            BoxLayout:
+                size_hint_x: None
+                width: '52dp'
+                canvas.before:
+                    Color:
+                        rgba: 0.91, 0.64, 0.24, 1
+                    Ellipse:
+                        pos: self.pos
+                        size: self.size
+                Avatar:
+                    source: root.photo_source if root.photo_source else 'atlas://data/images/defaulttheme/filechooser_folder'
+                    pos: self.pos
+
+            BoxLayout:
+                orientation: 'vertical'
+                spacing: '4dp'
+                Button:
+                    text: root.display_name
+                    size_hint_y: None
+                    height: '22dp'
+                    background_color: 0, 0, 0, 0
+                    color: 0.95, 0.94, 0.90, 1
+                    bold: True
+                    halign: 'left'
+                    text_size: self.size
+                    on_release: root.manager.current = 'profile'
+                Label:
+                    text: '{}  ·  {} pts'.format(root.level_label, root.level_points)
+                    size_hint_y: None
+                    height: '16dp'
+                    font_size: '10.5sp'
+                    color: 0.56, 0.63, 0.61, 1
+                    halign: 'left'
+                    text_size: self.size
+                LevelBar:
+                    progress: root.level_progress
+
+        Label:
+            text: root.sync_note
+            size_hint_y: None
+            height: '18dp'
+            font_size: '11sp'
+            color: 0.56, 0.63, 0.61, 1
+
+        RoundedButton:
+            text: 'Sync now'
+            size_hint_x: None
+            width: '140dp'
+            pos_hint: {'center_x': 0.5}
+            on_release: root.sync_now()
+
+        ScrollView:
+            GridLayout:
+                cols: 3
+                spacing: '10dp'
+                padding: '16dp'
+                size_hint_y: None
+                height: self.minimum_height
+
+                Button:
+                    text: 'Money\nTracker'
+                    size_hint_y: None
+                    height: '90dp'
+                    on_release: root.open_module('money')
+                Button:
+                    text: 'Study\nHelp'
+                    size_hint_y: None
+                    height: '90dp'
+                    on_release: root.open_module('study')
+                Button:
+                    text: 'Mental\nHealth'
+                    size_hint_y: None
+                    height: '90dp'
+                    on_release: root.open_module('mental_health')
+                Button:
+                    text: 'Jobs'
+                    size_hint_y: None
+                    height: '90dp'
+                    on_release: root.open_module('jobs')
+                Button:
+                    text: 'Health'
+                    size_hint_y: None
+                    height: '90dp'
+                    on_release: root.open_module('health')
+                Button:
+                    text: 'Housing'
+                    size_hint_y: None
+                    height: '90dp'
+                    on_release: root.open_module('housing')
+                Button:
+                    text: 'Backup'
+                    size_hint_y: None
+                    height: '90dp'
+                    on_release: root.open_module('backup')
+                Button:
+                    text: 'Labour'
+                    size_hint_y: None
+                    height: '90dp'
+                    on_release: root.open_module('labour')
+                Button:
+                    text: 'Land &\nHouse'
+                    size_hint_y: None
+                    height: '90dp'
+                    on_release: root.open_module('property')
+                Button:
+                    text: 'Ask a\nDoubt'
+                    size_hint_y: None
+                    height: '90dp'
+                    on_release: root.open_module('doubt')
+                Button:
+                    text: 'Counsel-\nling'
+                    size_hint_y: None
+                    height: '90dp'
+                    on_release: root.open_module('counselling')
+                Button:
+                    text: 'My\nProfile'
+                    size_hint_y: None
+                    height: '90dp'
+                    on_release: root.manager.current = 'profile'
+
+
+# --------------------------------------------------------------- MONEY --
+<MoneyScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '8dp'
+
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+
+        Label:
+            text: 'Balance: {:.2f}'.format(root.balance)
+            font_size: '22sp'
+            bold: True
+            size_hint_y: None
+            height: '40dp'
+
+        BoxLayout:
+            size_hint_y: None
+            height: '44dp'
+            spacing: '6dp'
+            TextInput:
+                id: amount_input
+                hint_text: 'Amount'
+                multiline: False
+                input_filter: 'float'
+            TextInput:
+                id: category_input
+                hint_text: 'Category'
+                multiline: False
+
+        BoxLayout:
+            size_hint_y: None
+            height: '44dp'
+            spacing: '6dp'
+            RoundedButton:
+                text: 'Add income'
+                on_release: root.add_entry('income', category_input.text, amount_input.text)
+            RoundedButton:
+                text: 'Add expense'
+                background_color: 0.85, 0.41, 0.31, 1
+                on_release: root.add_entry('expense', category_input.text, amount_input.text)
+
+        SectionLabel:
+            text: 'Recent entries'
+
+        ScrollView:
+            GridLayout:
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '4dp'
+                id: money_list
+
+        RoundedButton:
+            text: 'Get AI money insight'
+            background_color: 0.31, 0.71, 0.66, 1
+            on_release: root.get_ai_insight()
+
+        Label:
+            text: root.insight_text
+            size_hint_y: None
+            height: '80dp' if root.insight_text else '0dp'
+            font_size: '11.5sp'
+            color: 0.85, 0.94, 0.92, 1
+            halign: 'left'
+            valign: 'top'
+            text_size: self.width, None
+
+
+# --------------------------------------------------------------- SHARED LIST SCREENS (JOBS/HOUSING/BUSINESS) --
+<JobsScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '8dp'
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+        Label:
+            text: root.location_note
+            size_hint_y: None
+            height: '24dp'
+            font_size: '11sp'
+            color: 0.56, 0.63, 0.61, 1
+        ScrollView:
+            GridLayout:
+                id: jobs_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '6dp'
+
+<HousingScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '8dp'
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+        Label:
+            text: root.location_note
+            size_hint_y: None
+            height: '24dp'
+            font_size: '11sp'
+            color: 0.56, 0.63, 0.61, 1
+        ScrollView:
+            GridLayout:
+                id: housing_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '6dp'
+
+# ------------------------------------------------------------- BACKUP --
+<BackupScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '10dp'
+
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+
+        Label:
+            text: 'Cloud backup: ' + ('available' if root.online else 'requires internet')
+            size_hint_y: None
+            height: '24dp'
+            font_size: '12sp'
+
+        RoundedButton:
+            text: 'Back up to this device'
+            on_release: root.backup_local()
+
+        RoundedButton:
+            text: 'Back up to the cloud'
+            disabled: not root.online
+            on_release: root.backup_cloud()
+
+        SectionLabel:
+            text: 'Backup history'
+
+        ScrollView:
+            GridLayout:
+                id: backup_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '4dp'
+
+
+# ---------------------------------------------------- SIMPLE FORM SCREENS --
+<StudyScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '8dp'
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+        TextInput:
+            id: subject_input
+            hint_text: 'Subject'
+            multiline: False
+            size_hint_y: None
+            height: '40dp'
+        TextInput:
+            id: title_input
+            hint_text: 'Title'
+            multiline: False
+            size_hint_y: None
+            height: '40dp'
+        TextInput:
+            id: content_input
+            hint_text: 'Notes'
+            size_hint_y: None
+            height: '90dp'
+        RoundedButton:
+            text: 'Save note'
+            on_release: root.add_note(subject_input.text, title_input.text, content_input.text)
+        ScrollView:
+            GridLayout:
+                id: study_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '4dp'
+
+<MentalHealthScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '8dp'
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+        Label:
+            text: 'Average mood: {}/5'.format(root.average_mood)
+            size_hint_y: None
+            height: '32dp'
+        BoxLayout:
+            size_hint_y: None
+            height: '44dp'
+            spacing: '4dp'
+            RoundedButton:
+                text: '1'
+                on_release: root.log_mood(1)
+            RoundedButton:
+                text: '2'
+                on_release: root.log_mood(2)
+            RoundedButton:
+                text: '3'
+                on_release: root.log_mood(3)
+            RoundedButton:
+                text: '4'
+                on_release: root.log_mood(4)
+            RoundedButton:
+                text: '5'
+                on_release: root.log_mood(5)
+        ScrollView:
+            GridLayout:
+                id: mood_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '4dp'
+
+<HealthScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '8dp'
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+
+        SectionLabel:
+            text: 'AI symptom check'
+        TextInput:
+            id: symptoms_input
+            hint_text: "Describe how you're feeling"
+            size_hint_y: None
+            height: '70dp'
+        RoundedButton:
+            text: 'Check with AI'
+            background_color: 0.31, 0.71, 0.66, 1
+            on_release: root.check_symptoms(symptoms_input.text)
+
+        Label:
+            text: root.result_text
+            size_hint_y: None
+            height: '90dp' if root.result_text else '0dp'
+            font_size: '11.5sp'
+            halign: 'left'
+            valign: 'top'
+            text_size: self.width, None
+
+        Label:
+            text: root.hospital_note
+            size_hint_y: None
+            height: '20dp' if root.hospital_note else '0dp'
+            font_size: '11sp'
+            color: 0.56, 0.63, 0.61, 1
+
+        RoundedButton:
+            text: 'Send report to hospital'
+            background_color: 0.85, 0.41, 0.31, 1
+            disabled: not root.hospital_note
+            on_release: root.send_report()
+
+        SectionLabel:
+            text: 'Your symptom check history'
+        ScrollView:
+            size_hint_y: 0.3
+            GridLayout:
+                id: symptom_history
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '4dp'
+
+        SectionLabel:
+            text: 'Vitals & medication log'
+        TextInput:
+            id: type_input
+            hint_text: 'Type (e.g. blood pressure, medication)'
+            multiline: False
+            size_hint_y: None
+            height: '40dp'
+        TextInput:
+            id: value_input
+            hint_text: 'Value'
+            multiline: False
+            size_hint_y: None
+            height: '40dp'
+        RoundedButton:
+            text: 'Log record'
+            on_release: root.log_record(type_input.text, value_input.text)
+        ScrollView:
+            GridLayout:
+                id: health_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '4dp'
+
+
+# -------------------------------------------------------------- LABOUR --
+<LabourScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '6dp'
+
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+
+        Label:
+            text: root.location_note
+            size_hint_y: None
+            height: '20dp'
+            font_size: '11sp'
+            color: 0.56, 0.63, 0.61, 1
+
+        SectionLabel:
+            text: 'Post: I am available for work'
+        BoxLayout:
+            size_hint_y: None
+            height: '40dp'
+            spacing: '4dp'
+            TextInput:
+                id: skill_input
+                hint_text: 'Skill (carpenter, cleaner...)'
+                multiline: False
+            TextInput:
+                id: rate_input
+                hint_text: 'Daily rate'
+                multiline: False
+                input_filter: 'float'
+                size_hint_x: 0.5
+        TextInput:
+            id: bio_input
+            hint_text: 'Short bio (optional)'
+            multiline: False
+            size_hint_y: None
+            height: '36dp'
+        RoundedButton:
+            text: 'Post my availability'
+            on_release: root.post_worker_profile(skill_input.text, rate_input.text, bio_input.text)
+
+        SectionLabel:
+            text: 'Post: I need a worker'
+        BoxLayout:
+            size_hint_y: None
+            height: '40dp'
+            spacing: '4dp'
+            TextInput:
+                id: need_skill_input
+                hint_text: 'Skill needed'
+                multiline: False
+            TextInput:
+                id: need_desc_input
+                hint_text: 'Details'
+                multiline: False
+        RoundedButton:
+            text: 'Post request'
+            background_color: 0.85, 0.41, 0.31, 1
+            on_release: root.post_labour_request(need_skill_input.text, need_desc_input.text)
+
+        SectionLabel:
+            text: 'Available workers nearby'
+        ScrollView:
+            size_hint_y: 0.5
+            GridLayout:
+                id: workers_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '4dp'
+
+        SectionLabel:
+            text: 'Open requests nearby'
+        ScrollView:
+            size_hint_y: 0.5
+            GridLayout:
+                id: requests_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '4dp'
+
+
+# ------------------------------------------------------------ PROPERTY --
+<PropertyScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '6dp'
+
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+
+        Label:
+            text: root.location_note
+            size_hint_y: None
+            height: '20dp'
+            font_size: '11sp'
+            color: 0.56, 0.63, 0.61, 1
+
+        SectionLabel:
+            text: 'Sell / rent land or a house'
+        TextInput:
+            id: title_input
+            hint_text: 'Title (e.g. 2BHK independent house)'
+            multiline: False
+            size_hint_y: None
+            height: '36dp'
+        BoxLayout:
+            size_hint_y: None
+            height: '40dp'
+            spacing: '4dp'
+            TextInput:
+                id: area_input
+                hint_text: 'Area / measurement'
+                multiline: False
+                input_filter: 'float'
+            TextInput:
+                id: unit_input
+                hint_text: 'Unit (sqft, acre...)'
+                multiline: False
+                size_hint_x: 0.6
+            TextInput:
+                id: price_input
+                hint_text: 'Price'
+                multiline: False
+                input_filter: 'float'
+        TextInput:
+            id: desc_input
+            hint_text: 'Description'
+            multiline: False
+            size_hint_y: None
+            height: '36dp'
+        RoundedButton:
+            text: 'Post as Land listing'
+            on_release: root.post_listing('land', 'sell', title_input.text, area_input.text, unit_input.text, price_input.text, desc_input.text)
+        RoundedButton:
+            text: 'Post as House listing'
+            background_color: 0.31, 0.71, 0.66, 1
+            on_release: root.post_listing('house', 'sell', title_input.text, area_input.text, unit_input.text, price_input.text, desc_input.text)
+
+        SectionLabel:
+            text: 'Get notified about matching listings'
+        BoxLayout:
+            size_hint_y: None
+            height: '40dp'
+            spacing: '4dp'
+            TextInput:
+                id: watch_maxprice_input
+                hint_text: 'Max budget'
+                multiline: False
+                input_filter: 'float'
+            TextInput:
+                id: watch_radius_input
+                hint_text: 'Radius (km)'
+                multiline: False
+                input_filter: 'float'
+            RoundedButton:
+                text: 'Save search'
+                size_hint_x: 0.6
+                on_release: root.save_search('', watch_maxprice_input.text, watch_radius_input.text)
+
+        SectionLabel:
+            text: 'Nearby listings'
+        ScrollView:
+            GridLayout:
+                id: property_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '6dp'
+
+
+# --------------------------------------------------------------- DOUBT --
+<DoubtScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '8dp'
+
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+
+        TextInput:
+            id: subject_input
+            hint_text: 'Subject (e.g. Maths, Science)'
+            multiline: False
+            size_hint_y: None
+            height: '40dp'
+        TextInput:
+            id: question_input
+            hint_text: 'Type your doubt here'
+            size_hint_y: None
+            height: '90dp'
+        RoundedButton:
+            text: 'Ask'
+            on_release: root.ask_doubt(subject_input.text, question_input.text)
+
+        Label:
+            text: root.result_text
+            size_hint_y: None
+            height: '140dp'
+            font_size: '12sp'
+            halign: 'left'
+            valign: 'top'
+            text_size: self.width, None
+
+        SectionLabel:
+            text: 'Your past questions'
+        ScrollView:
+            GridLayout:
+                id: doubt_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '4dp'
+
+
+# --------------------------------------------------------- COUNSELLING --
+<CounsellingScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '8dp'
+
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+
+        TextInput:
+            id: note_input
+            hint_text: "What's on your mind? A counsellor will reach out."
+            size_hint_y: None
+            height: '90dp'
+        RoundedButton:
+            text: 'Request counselling'
+            on_release: root.submit_request(note_input.text)
+
+        SectionLabel:
+            text: 'Your requests'
+        ScrollView:
+            size_hint_y: 0.35
+            GridLayout:
+                id: my_requests_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '4dp'
+
+        RoundedButton:
+            text: 'Register as a counsellor'
+            background_color: 0.31, 0.71, 0.66, 1
+            size_hint_y: None
+            height: '40dp'
+            on_release: root.become_counsellor('general')
+
+        SectionLabel:
+            text: 'Pending requests (counsellor view)'
+            opacity: 1 if root.is_counsellor else 0.35
+        ScrollView:
+            GridLayout:
+                id: queue_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '6dp'
+
+
+# ------------------------------------------------------------ NOTIFICATIONS --
+<NotificationsScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '8dp'
+
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+
+        SectionLabel:
+            text: 'Notifications'
+
+        ScrollView:
+            GridLayout:
+                id: notifications_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '4dp'
+
+
+# ------------------------------------------------------------- PROFILE --
+<BigAvatar@Image>:
+    size_hint: None, None
+    size: '96dp', '96dp'
+    allow_stretch: True
+    keep_ratio: False
+
+<ProfileScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: '16dp'
+        spacing: '10dp'
+
+        Button:
+            text: '< Home'
+            size_hint_y: None
+            height: '36dp'
+            on_release: root.manager.current = 'home'
+
+        BoxLayout:
+            size_hint_y: None
+            height: '100dp'
+            spacing: '14dp'
+            BoxLayout:
+                size_hint_x: None
+                width: '96dp'
+                canvas.before:
+                    Color:
+                        rgba: 0.91, 0.64, 0.24, 1
+                    Ellipse:
+                        pos: self.pos
+                        size: self.size
+                BigAvatar:
+                    source: root.photo_source if root.photo_source else 'atlas://data/images/defaulttheme/filechooser_folder'
+                    pos: self.pos
+            BoxLayout:
+                orientation: 'vertical'
+                spacing: '4dp'
+                RoundedButton:
+                    text: 'Change photo'
+                    size_hint_y: None
+                    height: '36dp'
+                    on_release: root.open_photo_picker()
+                Label:
+                    text: '{}  ·  {} pts'.format(root.level_label, root.level_points)
+                    size_hint_y: None
+                    height: '18dp'
+                    font_size: '11sp'
+                    color: 0.56, 0.63, 0.61, 1
+                LevelBar:
+                    progress: root.level_progress
+
+        SectionLabel:
+            text: 'Your details'
+        TextInput:
+            id: name_input
+            text: root.name_text
+            hint_text: 'Full name'
+            multiline: False
+            size_hint_y: None
+            height: '40dp'
+        TextInput:
+            id: occupation_input
+            text: root.occupation_text
+            hint_text: 'Occupation / what you do'
+            multiline: False
+            size_hint_y: None
+            height: '40dp'
+        TextInput:
+            id: bio_input
+            text: root.bio_text
+            hint_text: 'A short bio'
+            multiline: False
+            size_hint_y: None
+            height: '40dp'
+        RoundedButton:
+            text: 'Save details'
+            on_release: root.save_details(name_input.text, occupation_input.text, bio_input.text)
+
+        SectionLabel:
+            text: 'Your activity across Neeva360'
+        ScrollView:
+            GridLayout:
+                id: summary_list
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '2dp'

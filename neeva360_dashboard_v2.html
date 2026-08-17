@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Neeva360 — Smart Life Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1615;
+    --surface:#12211F;
+    --surface-alt:#182B28;
+    --tile:#152523;
+    --marigold:#E8A33D;
+    --marigold-soft:#f0c584;
+    --teal:#4FB3A9;
+    --text:#F2EFE6;
+    --muted:#8FA19D;
+    --border:rgba(242,239,230,0.09);
+    --danger:#D9694F;
+    --urgent:#e0574a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(232,163,61,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(79,179,169,0.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:48px 20px 80px;
+  }
+  .wrap{display:flex; gap:56px; align-items:flex-start; max-width:1000px; width:100%;}
+  .pitch{flex:1; padding-top:30px; min-width:260px;}
+  .eyebrow{
+    font-family:'Manrope',sans-serif; font-size:12px; letter-spacing:0.16em;
+    text-transform:uppercase; color:var(--marigold); font-weight:700; margin-bottom:14px;
+  }
+  .pitch h1{
+    font-family:'Manrope',sans-serif; font-size:34px; font-weight:800; line-height:1.1;
+    margin:0 0 16px; letter-spacing:-0.01em;
+  }
+  .pitch h1 span{color:var(--teal);}
+  .pitch p{color:var(--muted); font-size:14.5px; line-height:1.65; max-width:370px; margin:0 0 24px;}
+
+  .changelog{
+    background:var(--surface-alt); border:1px solid var(--border); border-radius:14px;
+    padding:14px 16px; max-width:370px; margin-bottom:22px;
+  }
+  .changelog-title{font-family:'Manrope',sans-serif; font-size:11px; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--teal); font-weight:700; margin-bottom:8px;}
+  .changelog ul{margin:0; padding-left:18px;}
+  .changelog li{font-size:12px; color:var(--muted); line-height:1.7;}
+  .changelog li b{color:var(--text);}
+
+  .mini-legend{display:flex; flex-direction:column; gap:10px; max-width:370px;}
+  .mini-legend .row{display:flex; gap:10px; align-items:flex-start; font-size:12px; color:var(--muted); line-height:1.5;}
+  .mini-legend .dot{width:8px; height:8px; border-radius:50%; background:var(--marigold); margin-top:5px; flex-shrink:0;}
+
+  /* Phone frame */
+  .phone{width:368px; flex-shrink:0; background:linear-gradient(180deg,#1c1310,#0c0908);
+    border-radius:44px; padding:14px; box-shadow:0 40px 80px -20px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.03);}
+  .screen{background:var(--surface); border-radius:32px; overflow:hidden; height:760px;
+    display:flex; flex-direction:column; position:relative;}
+  .statusbar{height:28px; display:flex; align-items:center; justify-content:space-between;
+    padding:0 22px; font-size:11px; color:var(--muted); font-family:'Manrope',sans-serif;}
+
+  .appheader{padding:6px 18px 12px; border-bottom:1px solid var(--border);}
+  .appheader-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  .brand{display:flex; align-items:center; gap:8px;}
+  .brand-mark{width:26px;height:26px;border-radius:8px;
+    background:linear-gradient(135deg,var(--marigold),var(--teal));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Manrope',sans-serif;font-weight:800;font-size:12px;color:#0B1615;}
+  .brand-name{font-family:'Manrope',sans-serif;font-weight:800;font-size:15px;}
+  .alerts-pill{
+    display:flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700;
+    font-family:'Manrope',sans-serif; padding:5px 10px; border-radius:20px;
+    background:rgba(232,163,61,0.14); color:var(--marigold); border:1px solid rgba(232,163,61,0.25);
+    cursor:pointer;
+  }
+
+  /* ---- Profile / level card: the signature element ---- */
+  .profile-card{
+    display:flex; align-items:center; gap:12px; background:var(--surface-alt);
+    border:1px solid var(--border); border-radius:16px; padding:10px 12px; cursor:pointer;
+  }
+  .ring-avatar{position:relative; width:50px; height:50px; flex-shrink:0;}
+  .ring-avatar svg{position:absolute; inset:0; transform:rotate(-90deg);}
+  .ring-avatar .avatar-inner{
+    position:absolute; inset:6px; border-radius:50%;
+    background:linear-gradient(135deg,#2a4440,#16302c);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Manrope',sans-serif; font-weight:800; font-size:15px; color:var(--marigold-soft);
+  }
+  .profile-info{flex:1; min-width:0;}
+  .profile-name{font-family:'Manrope',sans-serif; font-weight:800; font-size:13.5px; margin-bottom:2px;}
+  .profile-level{font-size:10.5px; color:var(--muted);}
+  .profile-level b{color:var(--teal);}
+  .chip-badge{
+    font-size:9px; font-weight:700; font-family:'Manrope',sans-serif; color:#20140a;
+    background:var(--marigold); padding:3px 8px; border-radius:20px; white-space:nowrap;
+  }
+
+  .net-toggle{
+    display:flex;align-items:center;gap:6px; margin-top:10px; width:fit-content;
+    font-size:10.5px;font-family:'Manrope',sans-serif;font-weight:700;
+    padding:5px 10px;border-radius:20px;cursor:pointer;border:1px solid var(--border);
+  }
+  .net-toggle.offline{background:rgba(217,105,79,0.14);color:var(--danger);}
+  .net-toggle.online{background:rgba(79,179,169,0.14);color:var(--teal);}
+  .dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+  .content{flex:1; overflow-y:auto; padding:14px 18px 10px;}
+  .section-label{font-family:'Manrope',sans-serif; font-size:11px; text-transform:uppercase;
+    letter-spacing:0.1em; color:var(--muted); font-weight:700; margin:2px 0 10px;}
+
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:16px;}
+  .tile{background:var(--tile); border:1px solid var(--border); border-radius:16px;
+    padding:11px 6px 9px; display:flex; flex-direction:column; align-items:center; gap:7px;
+    cursor:pointer; transition:.15s; text-align:center;}
+  .tile:hover{transform:translateY(-2px); border-color:rgba(232,163,61,0.35);}
+  .tile.active{background:linear-gradient(160deg,rgba(232,163,61,0.16),rgba(79,179,169,0.10)); border-color:var(--marigold);}
+  .tile-icon{width:32px;height:32px;border-radius:10px; display:flex;align-items:center;justify-content:center;
+    background:var(--surface-alt); color:var(--marigold);}
+  .tile.active .tile-icon{color:#20140a;background:var(--marigold);}
+  .tile-label{font-size:10px;font-weight:600;font-family:'Manrope',sans-serif;line-height:1.2;}
+  .tile-points{font-size:8.5px; color:var(--teal); font-weight:700;}
+
+  .detail{background:var(--surface-alt); border:1px solid var(--border); border-radius:18px; padding:15px; min-height:120px;}
+  .detail-top{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .detail-icon{width:34px;height:34px;border-radius:10px;background:var(--marigold);
+    display:flex;align-items:center;justify-content:center;color:#20140a;}
+  .detail-title{font-family:'Manrope',sans-serif; font-weight:800; font-size:14.5px;}
+  .detail-desc{font-size:12px; color:var(--muted); line-height:1.6; margin:0 0 10px;}
+
+  /* Health AI mini-demo */
+  .ai-box{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:11px; margin-top:8px;}
+  .ai-box-label{font-size:9.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--teal);
+    font-weight:700; margin-bottom:6px;}
+  .ai-answer{font-size:11.5px; color:var(--text); line-height:1.6;}
+  .urgency-tag{display:inline-block; font-size:9.5px; font-weight:700; padding:3px 8px; border-radius:20px; margin-bottom:6px;}
+  .urgency-tag.routine{background:rgba(79,179,169,0.15); color:var(--teal);}
+  .urgency-tag.soon{background:rgba(232,163,61,0.15); color:var(--marigold);}
+  .urgency-tag.urgent{background:rgba(224,87,74,0.18); color:var(--urgent);}
+  .hospital-row{display:flex; align-items:center; justify-content:space-between; margin-top:8px;
+    padding-top:8px; border-top:1px solid var(--border);}
+  .hospital-name{font-size:11px; color:var(--text); font-weight:600;}
+  .hospital-dist{font-size:9.5px; color:var(--muted);}
+  .send-btn{margin-top:9px; width:100%; padding:9px; border-radius:10px; border:none;
+    background:var(--marigold); color:#20140a; font-family:'Manrope',sans-serif; font-weight:800;
+    font-size:11.5px; cursor:pointer;}
+  .send-btn.sent{background:var(--teal); color:#0B1615;}
+
+  .bottomnav{display:flex; justify-content:space-around; padding:9px 8px 13px; border-top:1px solid var(--border); background:var(--surface);}
+  .navitem{display:flex;flex-direction:column;align-items:center;gap:4px;
+    color:var(--muted);font-size:9px;font-family:'Manrope',sans-serif;font-weight:700; cursor:pointer;}
+  .navitem.active{color:var(--marigold);}
+  .navitem svg{width:17px;height:17px;}
+
+  @media (max-width:820px){
+    .wrap{flex-direction:column; align-items:center;}
+    .pitch{order:2; padding-top:0; text-align:center;}
+    .pitch p{margin-left:auto;margin-right:auto;}
+    .changelog, .mini-legend{margin-left:auto; margin-right:auto;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="pitch">
+    <div class="eyebrow">Neeva360 · Updated build</div>
+    <h1>One profile.<br>One <span>growth ring</span>.<br>Ten ways it helps.</h1>
+    <p>Every module now feeds one profile and one level ring — the signature element tying the app together. Tap the ring on the phone to watch it fill as activity comes in.</p>
+
+    <div class="changelog">
+      <div class="changelog-title">What changed in this build</div>
+      <ul>
+        <li>Removed <b>Relationships</b>, <b>Business Listings</b>, <b>Social Reporting</b></li>
+        <li><b>Health</b> now runs an AI symptom check, matches the nearest hospital, and sends a report with one tap</li>
+        <li>New <b>Profile</b> screen: photo, occupation, bio, and a live activity summary across every module</li>
+        <li>New <b>growth ring</b> dashboard — every action (an expense logged, a doubt asked, a shift posted) nudges it forward</li>
+      </ul>
+    </div>
+
+    <div class="mini-legend">
+      <div class="row"><span class="dot"></span> Tap the profile card on the phone to open the growth ring in full and see the points breakdown.</div>
+      <div class="row"><span class="dot" style="background:var(--teal)"></span> Tap <b style="color:var(--text)">Health</b> to try the AI symptom check → hospital match → send report flow.</div>
+    </div>
+  </div>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span>●●●●</span></div>
+
+      <div class="appheader">
+        <div class="appheader-top">
+          <div class="brand">
+            <div class="brand-mark">N</div>
+            <div class="brand-name">Neeva360</div>
+          </div>
+          <div class="alerts-pill" onclick="showAlerts()">🔔 <span id="alertCount">3</span></div>
+        </div>
+
+        <div class="profile-card" onclick="showProfile()">
+          <div class="ring-avatar">
+            <svg viewBox="0 0 50 50" width="50" height="50">
+              <circle cx="25" cy="25" r="21" fill="none" stroke="#1c2f2c" stroke-width="4"/>
+              <circle id="ringProgress" cx="25" cy="25" r="21" fill="none" stroke="#E8A33D" stroke-width="4"
+                stroke-linecap="round" stroke-dasharray="131.9" stroke-dashoffset="95"/>
+            </svg>
+            <div class="avatar-inner">A</div>
+          </div>
+          <div class="profile-info">
+            <div class="profile-name">Arjun Kumar</div>
+            <div class="profile-level"><b id="levelLabel">Active member</b> · <span id="levelPoints">27</span> pts</div>
+          </div>
+          <div class="chip-badge">View</div>
+        </div>
+
+        <div class="net-toggle offline" id="netToggle" onclick="toggleNet()">
+          <span class="dot"></span><span id="netLabel">Offline mode — tap to go online</span>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="section-label">Modules</div>
+        <div class="grid" id="grid"></div>
+
+        <div class="section-label" id="detailLabel">Selected module</div>
+        <div class="detail" id="detail"></div>
+      </div>
+
+      <div class="bottomnav">
+        <div class="navitem active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+          <span>Home</span>
+        </div>
+        <div class="navitem" onclick="showProfile()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c1.5-4 5-5 7-5s5.5 1 7 5"/></svg>
+          <span>Profile</span>
+        </div>
+        <div class="navitem" onclick="showAlerts()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+          <span>Alerts</span>
+        </div>
+        <div class="navitem" onclick="openModule('backup')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/><path d="M4 16v2a3 3 0 003 3h10a3 3 0 003-3v-2"/></svg>
+          <span>Backup</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const icons = {
+  money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 15.5c.6.7 1.4 1 2.5 1 1.8 0 3-1 3-2.3 0-3-5.5-1.3-5.5-4.2 0-1.3 1.2-2.3 3-2.3 1.1 0 1.9.3 2.5 1M12 6.5v11"/></svg>',
+  study: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6.5l9-3 9 3-9 3-9-3z"/><path d="M7 9v6c0 1.5 2.2 3 5 3s5-1.5 5-3V9"/><path d="M21 6.5V13"/></svg>',
+  mental: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9-9.5C1.5 7 4 4 7 4c2 0 3.5 1.2 5 3 1.5-1.8 3-3 5-3 3 0 5.5 3 4 7.5-2 5-9 9.5-9 9.5z"/><path d="M9 12h1.5l1-2 1.5 4 1-2H16"/></svg>',
+  jobs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/></svg>',
+  health: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 12.5h4l1.5-4 2.5 8 1.5-4h5.5"/><rect x="3" y="5" width="18" height="15" rx="3"/></svg>',
+  housing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>',
+  backup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/><path d="M4 16v2a3 3 0 003 3h10a3 3 0 003-3v-2"/></svg>',
+  labour: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.1-3.1a4 4 0 01-5.4 5.4L5.4 21.6a2 2 0 01-2.8-2.8L12.6 8.8a4 4 0 015.4-5.4z"/></svg>',
+  property: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/><path d="M9 13h6"/></svg>',
+  doubt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 9a2.5 2.5 0 015 0c0 2-2.5 2-2.5 4.5"/><circle cx="12" cy="17.5" r="0.6" fill="currentColor"/><circle cx="12" cy="12" r="9"/></svg>',
+  counselling: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9-9.5C1.5 7 4 4 7 4c2 0 3.5 1.2 5 3 1.5-1.8 3-3 5-3 3 0 5.5 3 4 7.5-2 5-9 9.5-9 9.5z"/></svg>',
+  profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c1.8-4.5 6-5.5 7.5-5.5s5.7 1 7.5 5.5"/></svg>'
+};
+
+const modules = [
+  {id:'money', label:'Money\nTracker', points:'+2 pts', title:'Money Tracker',
+   desc:'Log income and expenses, then tap "Get AI insight" for 2–4 specific, actionable observations about your recent spending — not generic advice, the actual pattern in your numbers.'},
+  {id:'study', label:'Study\nHelp', points:'+4 pts', title:'Study Help',
+   desc:'Offline notes organised by subject, so studying keeps going without signal.'},
+  {id:'mental', label:'Mental\nHealth', points:'+3 pts', title:'Mental Health',
+   desc:'A private mood log kept fully on this device — never leaves your phone.'},
+  {id:'jobs', label:'Jobs', points:'+6 pts', title:'Jobs',
+   desc:'Listings cached for offline browsing, sorted by distance from you, with one-tap apply.'},
+  {id:'health', label:'Health', points:'AI', title:'Health', ai: true,
+   desc:'Vitals log, plus an AI symptom checker that flags urgency, matches the nearest hospital, and sends your report there in one tap.'},
+  {id:'housing', label:'Housing', points:'+distance', title:'Housing',
+   desc:'Rental and housing listings sorted by distance from your current location, shortlist your favourites.'},
+  {id:'labour', label:'Labour', points:'+8 pts', title:'Labour Marketplace',
+   desc:'Post that you\'re a carpenter, cleaner, electrician — or post that you need one. Either post notifies the matching side nearby, instantly.'},
+  {id:'property', label:'Land &\nHouse', points:'+8 pts', title:'Land & House',
+   desc:'Sell or rent land or a house — post the measurement, price, location, and a photo. Buyers with a saved search matching yours get notified.'},
+  {id:'doubt', label:'Ask a\nDoubt', points:'+4 pts', title:'Ask a Doubt', ai: true,
+   desc:'Type a study question — AI answers it when you\'re online (queued for later if not), always paired with a nearby tutor recommendation.'},
+  {id:'counselling', label:'Counsel-\nling', points:'+3 pts', title:'Counselling',
+   desc:'Send a short note about what\'s going on. Every registered counsellor is notified immediately and can accept to reach out to you.'},
+];
+
+let online = false;
+let activeId = 'health';
+let reportSent = false;
+
+function toggleNet(){
+  online = !online;
+  const el = document.getElementById('netToggle');
+  el.classList.toggle('online', online);
+  el.classList.toggle('offline', !online);
+  document.getElementById('netLabel').textContent = online
+    ? 'Online — tap to go offline' : 'Offline mode — tap to go online';
+  renderDetail();
+}
+
+function render(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  modules.forEach(m=>{
+    const t = document.createElement('div');
+    t.className = 'tile' + (m.id===activeId ? ' active' : '');
+    t.onclick = ()=>{ activeId = m.id; render(); };
+    t.innerHTML = `<div class="tile-icon">${icons[m.id]}</div><div class="tile-label">${m.label}</div><div class="tile-points">${m.points}</div>`;
+    grid.appendChild(t);
+  });
+  renderDetail();
+}
+
+function renderDetail(){
+  const m = modules.find(x=>x.id===activeId);
+  let html = `
+    <div class="detail-top">
+      <div class="detail-icon">${icons[m.id]}</div>
+      <div class="detail-title">${m.title}</div>
+    </div>
+    <p class="detail-desc">${m.desc}</p>
+  `;
+
+  if (m.id === 'health') {
+    reportSent = false;
+    html += `
+      <div class="ai-box">
+        <div class="ai-box-label">AI symptom check</div>
+        <span class="urgency-tag soon">SEE A DOCTOR SOON</span>
+        <div class="ai-answer">Persistent headache with mild fatigue over 2 days could suggest dehydration, eye strain, or early viral illness. Not a diagnosis — worth a check if it continues past 48 hours.</div>
+        <div class="hospital-row">
+          <div>
+            <div class="hospital-name">Nearest match: City General Hospital</div>
+            <div class="hospital-dist">${online ? '2.4 km away · General medicine' : 'Cached from last sync · 2.4 km'}</div>
+          </div>
+        </div>
+        <button class="send-btn ${reportSent ? 'sent' : ''}" id="sendReportBtn" onclick="sendReport()">
+          ${online ? 'Send report to hospital' : 'Queue report (will send when online)'}
+        </button>
+      </div>
+    `;
+  } else if (m.id === 'doubt') {
+    html += `
+      <div class="ai-box">
+        <div class="ai-box-label">Example question</div>
+        <div class="ai-answer" style="margin-bottom:8px;"><i>"What is the derivative of x²?"</i></div>
+        ${online
+          ? '<div class="ai-answer">The derivative of x² is 2x — using the power rule: bring the exponent down as a multiplier, then reduce the exponent by 1. <br><br>Recommended tutoring nearby: <b>Priya M. — Maths, 1.8 km</b></div>'
+          : '<span class="urgency-tag soon">QUEUED</span><div class="ai-answer">You\'re offline — this is saved and will be answered the moment you\'re back online. Meanwhile: <b>Priya M. — Maths tutor, 1.8 km away</b></div>'}
+      </div>
+    `;
+  }
+
+  document.getElementById('detail').innerHTML = html;
+}
+
+function sendReport(){
+  reportSent = true;
+  const btn = document.getElementById('sendReportBtn');
+  if (online) {
+    btn.textContent = 'Report sent ✓';
+    btn.classList.add('sent');
+  } else {
+    btn.textContent = 'Queued — will send when online ✓';
+    btn.classList.add('sent');
+  }
+}
+
+function showProfile(){
+  activeId = 'profile';
+  document.getElementById('detail').innerHTML = `
+    <div class="detail-top">
+      <div class="detail-icon">${icons.profile}</div>
+      <div class="detail-title">Arjun Kumar</div>
+    </div>
+    <p class="detail-desc">Delivery worker · "Hardworking, learning new skills"</p>
+    <div class="ai-box">
+      <div class="ai-box-label">Activity across Neeva360</div>
+      <div class="ai-answer">
+        Money entries: 6 &nbsp;·&nbsp; Study notes: 2 &nbsp;·&nbsp; Mood check-ins: 4<br>
+        Jobs applied to: 1 &nbsp;·&nbsp; Health checks: 1 &nbsp;·&nbsp; Skills posted: 1<br><br>
+        <b style="color:var(--marigold)">27 points → Active member</b><br>
+        18 points to reach <i>Trusted neighbour</i>
+      </div>
+    </div>
+  `;
+  document.querySelectorAll('.grid .tile').forEach(t => t.classList.remove('active'));
+}
+
+function showAlerts(){
+  document.getElementById('detail').innerHTML = `
+    <div class="detail-top">
+      <div class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div>
+      <div class="detail-title">Notifications</div>
+    </div>
+    <div class="ai-box">
+      <div class="ai-answer">
+        <b>● Labour</b> — A carpenter is available near you<br><br>
+        <b>● Property</b> — New house for sell matches your search<br><br>
+        <b>● Counselling</b> — A counsellor is ready to talk with you
+      </div>
+    </div>
+  `;
+  document.getElementById('alertCount').textContent = '0';
+}
+
+render();
+</script>
+
+</body>
+</html>
